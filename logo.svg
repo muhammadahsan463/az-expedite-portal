@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-label="AZ Expedite LLC">
+  <defs>
+    <linearGradient id="azGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f7c85c"/>
+      <stop offset="100%" stop-color="#f5b942"/>
+    </linearGradient>
+    <linearGradient id="azSteel" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#d7e0ea"/>
+      <stop offset="100%" stop-color="#8ea0b5"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Badge -->
+  <rect x="24" y="24" width="272" height="272" rx="36" fill="#0a141e" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
+  <rect x="40" y="40" width="240" height="240" rx="28" fill="none" stroke="url(#azGold)" stroke-width="2.5" opacity="0.9"/>
+
+  <!-- Route accent -->
+  <path d="M78 210 H242" stroke="url(#azGold)" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="78" cy="210" r="5.5" fill="url(#azGold)"/>
+  <circle cx="242" cy="210" r="5.5" fill="url(#azGold)"/>
+  <path d="M118 210 L148 186 L178 210 L208 186" fill="none" stroke="url(#azSteel)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+
+  <!-- AZ monogram -->
+  <text x="160" y="155" text-anchor="middle" font-family="Arial Black, Helvetica, sans-serif" font-size="92" font-weight="900" fill="url(#azSteel)" letter-spacing="-4">AZ</text>
+
+  <!-- Wordmark -->
+  <text x="160" y="248" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#f5b942" letter-spacing="4">AZ EXPEDITE LLC</text>
+</svg>

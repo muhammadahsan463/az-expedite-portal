@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AZ EXPEDITE LLC — Employee Ops</title>
+  <link rel="icon" href="logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <!-- LOGIN -->
+  <section id="screen-login" class="screen screen-home active">
+    <div class="home-shell home-shell-narrow">
+      <header class="brand-hero">
+        <img class="brand-logo" src="logo.svg" alt="AZ EXPEDITE LLC logo" width="88" height="88" />
+        <p class="brand-mark">AZ EXPEDITE LLC</p>
+        <h1 class="brand-hi">Employee Ops</h1>
+        <p class="brand-sub">Check in, book loads, log sales — commissions calculated automatically.</p>
+      </header>
+
+      <div class="home-card login-card">
+        <form id="login-form" class="login-form" autocomplete="on">
+          <label>
+            <span>Email</span>
+            <input type="email" name="email" placeholder="you@company.com" required />
+          </label>
+          <label>
+            <span>Password</span>
+            <input type="password" name="password" required />
+          </label>
+          <p class="login-error hidden" id="login-error">Invalid email or password.</p>
+          <button type="submit" class="btn primary btn-signin">Sign in</button>
+        </form>
+      </div>
+
+      <p class="home-foot">Internal portal for AZ EXPEDITE LLC dispatch &amp; sales desk.</p>
+    </div>
+  </section>
+
+  <!-- APP SHELL -->
+  <section id="screen-app" class="screen">
+    <nav class="topbar">
+      <img class="topbar-logo" src="logo.svg" alt="" width="36" height="36" />
+      <div class="topbar-brand">
+        <span class="topbar-en">AZ EXPEDITE LLC</span>
+        <span class="topbar-hi" id="topbar-title">Ops</span>
+      </div>
+      <div class="topbar-actions">
+        <span class="topbar-user" id="topbar-user"></span>
+        <button type="button" class="btn ghost btn-sm" id="btn-change-password">Change password</button>
+        <button type="button" class="btn ghost btn-sm" id="btn-logout">Sign out</button>
+      </div>
+    </nav>
+
+    <div class="admin-nav hidden" id="admin-nav"></div>
+
+    <main class="main-wrap">
+      <!-- ADMIN CONSOLE -->
+      <div id="view-admin" class="view hidden">
+        <header class="view-head">
+          <h2>Admin Console</h2>
+          <p>Full portal overview — all desks and payments</p>
+        </header>
+        <div class="expense-strip" id="admin-summary"></div>
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Open a desk</h3>
+            <p>Jump into any workspace</p>
+          </div>
+          <div class="user-grid" id="admin-desk-grid"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Zelle snapshot</h3></div>
+          <div class="detail-foot" id="admin-zelle"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Load totals</h3></div>
+          <div class="detail-foot" id="admin-loads"></div>
+        </div>
+      </div>
+
+      <!-- CEO CONSOLE -->
+      <div id="view-ceo" class="view hidden">
+        <header class="view-head">
+          <h2>CEO / Owner Console</h2>
+          <p>Company-wide data — payments, loads, Zelle remaining</p>
+        </header>
+        <div class="expense-strip" id="ceo-summary"></div>
+        <div class="panel">
+          <div class="panel-head"><h3>Main payments (active month)</h3></div>
+          <div class="table-wrap">
+            <table class="main-sheet">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>DAT1</th>
+                  <th>Truck Stop</th>
+                  <th>Google Voice</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody id="ceo-main-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Zelle · Asharaib 8% · Zaid 5%</h3></div>
+          <div class="detail-foot" id="ceo-zelle"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>All load desks</h3></div>
+          <div class="detail-foot" id="ceo-loads"></div>
+        </div>
+      </div>
+
+      <!-- MAIN USER -->
+      <div id="view-main" class="view hidden">
+        <header class="view-head">
+          <h2>Main — Payments</h2>
+          <p>Month sheets · left names · top payments · end totals</p>
+        </header>
+
+        <div class="month-bar">
+          <div class="month-tabs" id="month-tabs"></div>
+          <button type="button" class="btn ghost" id="btn-add-month">+ Add month</button>
+        </div>
+
+        <div class="expense-strip" id="main-expenses"></div>
+
+        <div class="panel main-sheet-wrap">
+          <div class="table-wrap">
+            <table class="main-sheet" id="main-sheet">
+              <thead>
+                <tr>
+                  <th class="sticky-name" id="main-month-heading">December</th>
+                  <th>DAT1</th>
+                  <th>Truck Stop</th>
+                  <th>Google Voice</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody id="main-sections"></tbody>
+              <tfoot id="main-foot"></tfoot>
+            </table>
+          </div>
+          <button type="button" class="btn primary" id="btn-save-main">Save payments</button>
+        </div>
+      </div>
+
+      <!-- ZELLE USER -->
+      <div id="view-zelle" class="view hidden">
+        <header class="view-head">
+          <h2>Zelle</h2>
+          <p>Asharaib 8% · Zaid 5% · remaining after Zelle cut</p>
+        </header>
+
+        <div class="expense-strip" id="zelle-summary"></div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Zelle cut</h3>
+            <p>Asharaib 8% and Zaid 5% from their loads</p>
+          </div>
+          <div class="detail-foot" id="zelle-cut-detail"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Remaining</h3>
+            <p>Amount left after removing Zelle %</p>
+          </div>
+          <div class="detail-foot" id="zelle-remain-detail"></div>
+        </div>
+      </div>
+
+      <!-- ASHARAIB -->
+      <div id="view-asharaib" class="view hidden">
+        <header class="view-head">
+          <h2>Asharaib</h2>
+          <p>Pickup · Dropoff · MC · Amount · Zelle 8% (fixed) · Total · Client payment</p>
+        </header>
+
+        <div class="expense-strip" id="ash-live"></div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Add load</h3>
+            <p>Zelle is fixed at 8% · enter amount · rest calculates automatically</p>
+          </div>
+          <form id="ash-form" class="form-grid">
+            <label>
+              <span>Pickup location</span>
+              <input type="text" name="pickup" placeholder="Pickup city / address" required />
+            </label>
+            <label>
+              <span>Dropoff location</span>
+              <input type="text" name="dropoff" placeholder="Dropoff city / address" required />
+            </label>
+            <label>
+              <span>MC number</span>
+              <input type="text" name="mc" placeholder="MC #" required />
+            </label>
+            <label>
+              <span>Amount ($)</span>
+              <input type="number" name="amount" min="0" step="0.01" required />
+            </label>
+            <label>
+              <span>Zelle percentage</span>
+              <input type="text" value="8% fixed" disabled />
+            </label>
+            <button type="submit" class="btn primary">Save load</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head row">
+            <div>
+              <h3>Asharaib loads</h3>
+              <p>Client payment = amount after removing fixed Zelle 8%</p>
+            </div>
+            <button type="button" class="btn ghost" id="btn-clear-ash">Clear all</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Pickup</th>
+                  <th>Dropoff</th>
+                  <th>MC</th>
+                  <th>Amount</th>
+                  <th>Zelle 8%</th>
+                  <th>Total</th>
+                  <th>Client payment</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="ash-body"></tbody>
+            </table>
+          </div>
+          <div class="detail-foot" id="ash-foot"></div>
+        </div>
+      </div>
+
+      <!-- ZAID -->
+      <div id="view-zaid" class="view hidden">
+        <header class="view-head">
+          <h2>Zaid</h2>
+          <p>Pickup · Dropoff · MC · Amount · Zelle 5% (fixed) · Total · Client payment</p>
+        </header>
+
+        <div class="expense-strip" id="zaid-live"></div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Add load</h3>
+            <p>Zelle is fixed at 5% · enter amount · rest calculates automatically</p>
+          </div>
+          <form id="zaid-form" class="form-grid">
+            <label>
+              <span>Pickup location</span>
+              <input type="text" name="pickup" placeholder="Pickup city / address" required />
+            </label>
+            <label>
+              <span>Dropoff location</span>
+              <input type="text" name="dropoff" placeholder="Dropoff city / address" required />
+            </label>
+            <label>
+              <span>MC number</span>
+              <input type="text" name="mc" placeholder="MC #" required />
+            </label>
+            <label>
+              <span>Amount ($)</span>
+              <input type="number" name="amount" min="0" step="0.01" required />
+            </label>
+            <label>
+              <span>Zelle percentage</span>
+              <input type="text" value="5% fixed" disabled />
+            </label>
+            <button type="submit" class="btn primary">Save load</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head row">
+            <div>
+              <h3>Zaid loads</h3>
+              <p>Client payment = amount after removing fixed Zelle 5%</p>
+            </div>
+            <button type="button" class="btn ghost" id="btn-clear-zaid">Clear all</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Pickup</th>
+                  <th>Dropoff</th>
+                  <th>MC</th>
+                  <th>Amount</th>
+                  <th>Zelle 5%</th>
+                  <th>Total</th>
+                  <th>Client payment</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="zaid-body"></tbody>
+            </table>
+          </div>
+          <div class="detail-foot" id="zaid-foot"></div>
+        </div>
+      </div>
+
+      <!-- M AHSAN -->
+      <div id="view-mahsan" class="view hidden">
+        <header class="view-head">
+          <h2>M Ahsan</h2>
+          <p>Pickup · Dropoff · MC · Amount · Zelle 0% (fixed) · Total · Client payment</p>
+        </header>
+
+        <div class="expense-strip" id="mahsan-live"></div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Add load</h3>
+            <p>Zelle is fixed at 0% · enter amount · rest calculates automatically</p>
+          </div>
+          <form id="mahsan-form" class="form-grid">
+            <label>
+              <span>Pickup location</span>
+              <input type="text" name="pickup" placeholder="Pickup city / address" required />
+            </label>
+            <label>
+              <span>Dropoff location</span>
+              <input type="text" name="dropoff" placeholder="Dropoff city / address" required />
+            </label>
+            <label>
+              <span>MC number</span>
+              <input type="text" name="mc" placeholder="MC #" required />
+            </label>
+            <label>
+              <span>Amount ($)</span>
+              <input type="number" name="amount" min="0" step="0.01" required />
+            </label>
+            <label>
+              <span>Zelle percentage</span>
+              <input type="text" value="0% fixed" disabled />
+            </label>
+            <button type="submit" class="btn primary">Save load</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head row">
+            <div>
+              <h3>M Ahsan loads</h3>
+              <p>Client payment = full amount (Zelle 0%)</p>
+            </div>
+            <button type="button" class="btn ghost" id="btn-clear-mahsan">Clear all</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Pickup</th>
+                  <th>Dropoff</th>
+                  <th>MC</th>
+                  <th>Amount</th>
+                  <th>Zelle 0%</th>
+                  <th>Total</th>
+                  <th>Client payment</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="mahsan-body"></tbody>
+            </table>
+          </div>
+          <div class="detail-foot" id="mahsan-foot"></div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- CHANGE PASSWORD MODAL -->
+  <div class="modal hidden" id="password-modal" aria-hidden="true">
+    <div class="modal-card">
+      <h3>Change password</h3>
+      <p class="modal-sub" id="password-modal-user"></p>
+      <form id="password-form" class="login-form">
+        <label>
+          <span>Current password</span>
+          <input type="password" name="current" required />
+        </label>
+        <label>
+          <span>New password</span>
+          <input type="password" name="next" minlength="6" required />
+        </label>
+        <label>
+          <span>Confirm new password</span>
+          <input type="password" name="confirm" minlength="6" required />
+        </label>
+        <p class="login-error hidden" id="password-error"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn ghost" id="btn-password-cancel">Cancel</button>
+          <button type="submit" class="btn primary">Save password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
