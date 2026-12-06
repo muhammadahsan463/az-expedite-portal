@@ -1,6 +1,7 @@
 const STORAGE_KEY = "az-expedite-portal-v12";
 const ACCOUNTS_KEY = "az-expedite-accounts-v1";
 const SESSION_KEY = "az-expedite-session-v1";
+const CLOUD_API = "/api/data";
 
 const DEFAULT_ACCOUNTS = [
   {
@@ -157,20 +158,30 @@ function normalizeMain(parsedMain) {
   return base;
 }
 
+function normalizePortalState(parsed) {
+  const base = defaultState();
+  if (!parsed || typeof parsed !== "object") return base;
+  return {
+    ...base,
+    ...parsed,
+    main: normalizeMain(parsed.main),
+    asharaib: {
+      loads: Array.isArray(parsed.asharaib?.loads) ? parsed.asharaib.loads : [],
+    },
+    zaid: {
+      loads: Array.isArray(parsed.zaid?.loads) ? parsed.zaid.loads : [],
+    },
+    mahsanLoads: {
+      loads: Array.isArray(parsed.mahsanLoads?.loads) ? parsed.mahsanLoads.loads : [],
+    },
+  };
+}
+
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaultState();
-    const parsed = JSON.parse(raw);
-    const base = defaultState();
-    return {
-      ...base,
-      ...parsed,
-      main: normalizeMain(parsed.main),
-      asharaib: { ...base.asharaib, ...(parsed.asharaib || {}) },
-      zaid: { ...base.zaid, ...(parsed.zaid || {}) },
-      mahsanLoads: { ...base.mahsanLoads, ...(parsed.mahsanLoads || {}) },
-    };
+    return normalizePortalState(JSON.parse(raw));
   } catch {
     return defaultState();
   }
@@ -179,13 +190,54 @@ function loadState() {
 function saveState(nextState) {
   state = nextState;
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  void pushStateToCloud(state);
 }
 
 let state = loadState();
 let currentUserId = null;
+let cloudSyncing = false;
+
+async function pushStateToCloud(nextState) {
+  try {
+    const response = await fetch(CLOUD_API, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(nextState),
+    });
+    if (!response.ok) {
+      console.warn("Cloud save failed", await response.text());
+    }
+  } catch (error) {
+    console.warn("Cloud save error", error);
+  }
+}
+
+async function pullStateFromCloud() {
+  if (cloudSyncing) return state;
+  cloudSyncing = true;
+  try {
+    const response = await fetch(CLOUD_API, { cache: "no-store" });
+    if (!response.ok) throw new Error(`Cloud read failed: ${response.status}`);
+    const remote = normalizePortalState(await response.json());
+    state = remote;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    return state;
+  } catch (error) {
+    console.warn("Cloud load error", error);
+    state = loadState();
+    return state;
+  } finally {
+    cloudSyncing = false;
+  }
+}
 
 function refreshStateFromStorage() {
   state = loadState();
+  return state;
+}
+
+async function refreshState() {
+  await pullStateFromCloud();
   return state;
 }
 
@@ -354,9 +406,9 @@ function renderAdminNav(activeRole) {
     .join("");
 }
 
-function enterDesk(role) {
+async function enterDesk(role) {
   if (!session) return showLogin();
-  refreshStateFromStorage();
+  await refreshState();
   currentDesk = role;
   showAppShell();
   hideAllViews();
@@ -409,8 +461,9 @@ function enterDesk(role) {
   }
 }
 
-function bootSession() {
+async function bootSession() {
   if (!session) return showLogin();
+  await refreshState();
   if (session.role === "admin") return enterDesk("admin");
   if (session.role === "ceo") return enterDesk("ceo");
   if (session.role === "asharaib") return enterDesk("asharaib");
@@ -518,7 +571,6 @@ function zelleSnapshot() {
 }
 
 function renderAdmin() {
-  refreshStateFromStorage();
   const s = zelleSnapshot();
   document.getElementById("admin-summary").innerHTML = `
     <div class="stat"><span class="label">Main payments</span><span class="value">${money(s.mainTotal)}</span></div>
@@ -555,18 +607,17 @@ document.getElementById("admin-desk-grid").addEventListener("click", (e) => {
   enterDesk(btn.dataset.desk);
 });
 
-document.getElementById("btn-refresh-admin").addEventListener("click", () => {
-  refreshStateFromStorage();
+document.getElementById("btn-refresh-admin").addEventListener("click", async () => {
+  await refreshState();
   renderAdmin();
 });
 
-document.getElementById("btn-refresh-ceo").addEventListener("click", () => {
-  refreshStateFromStorage();
+document.getElementById("btn-refresh-ceo").addEventListener("click", async () => {
+  await refreshState();
   renderCeo();
 });
 
 function renderCeo() {
-  refreshStateFromStorage();
   const s = zelleSnapshot();
   const month = activeMonth();
   document.getElementById("ceo-summary").innerHTML = `
@@ -1007,7 +1058,6 @@ function sumLoadField(loads, calcFn, field) {
 }
 
 function renderZelle() {
-  refreshStateFromStorage();
   const ashAmount = sumLoadAmounts(state.asharaib.loads);
   const zaidAmount = sumLoadAmounts(state.zaid.loads);
   const ashZelle = sumLoadField(state.asharaib.loads, calcAsh, "zelleAmount");
@@ -1064,28 +1114,33 @@ function escapeHtml(str) {
     .replaceAll('"', "&quot;");
 }
 
-function refreshOpenConsole() {
+async function refreshOpenConsole() {
   if (!session || !currentDesk) return;
+  await refreshState();
   if (currentDesk === "admin") renderAdmin();
   else if (currentDesk === "ceo") renderCeo();
   else if (currentDesk === "zelle") renderZelle();
+  else if (currentDesk === "asharaib") renderAsharaib();
+  else if (currentDesk === "zaid") renderZaid();
+  else if (currentDesk === "mahsan") renderMahsan();
+  else if (currentDesk === "main") renderMain();
 }
 
-window.addEventListener("storage", (e) => {
-  if (e.key !== STORAGE_KEY) return;
-  refreshStateFromStorage();
-  refreshOpenConsole();
-});
-
 window.addEventListener("focus", () => {
-  refreshStateFromStorage();
-  refreshOpenConsole();
+  void refreshOpenConsole();
 });
 
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible") return;
-  refreshStateFromStorage();
-  refreshOpenConsole();
+  void refreshOpenConsole();
 });
+
+// Keep consoles fresh while open
+setInterval(() => {
+  if (!session) return;
+  if (currentDesk === "admin" || currentDesk === "ceo" || currentDesk === "zelle") {
+    void refreshOpenConsole();
+  }
+}, 8000);
 
 bootSession();
