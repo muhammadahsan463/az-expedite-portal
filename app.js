@@ -674,7 +674,7 @@ function renderAsharaib() {
   const loads = state.asharaib.loads;
 
   if (!loads.length) {
-    tbody.innerHTML = `<tr><td colspan="9" style="color:var(--sand-dim)">No loads yet.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="8" style="color:var(--sand-dim)">No loads yet.</td></tr>`;
   } else {
     tbody.innerHTML = loads
       .map((row, i) => {
@@ -689,7 +689,6 @@ function renderAsharaib() {
         <td>${money(c.zelleAmount)}</td>
         <td>${money(c.total)}</td>
         <td>${money(c.clientPayment)}</td>
-        <td><button type="button" class="btn tiny" data-ash-del="${row.id}">Delete</button></td>
       </tr>`;
       })
       .join("");
@@ -732,22 +731,6 @@ ashForm.addEventListener("submit", (e) => {
   ashForm.dropoff.value = "";
   ashForm.mc.value = "";
   ashForm.amount.value = "";
-  saveState(state);
-  renderAsharaib();
-});
-
-document.getElementById("ash-body").addEventListener("click", (e) => {
-  const btn = e.target.closest("[data-ash-del]");
-  if (!btn) return;
-  state.asharaib.loads = state.asharaib.loads.filter((row) => row.id !== btn.dataset.ashDel);
-  saveState(state);
-  renderAsharaib();
-});
-
-document.getElementById("btn-clear-ash").addEventListener("click", () => {
-  if (!state.asharaib.loads.length) return;
-  if (!confirm("Clear all Asharaib loads?")) return;
-  state.asharaib.loads = [];
   saveState(state);
   renderAsharaib();
 });
