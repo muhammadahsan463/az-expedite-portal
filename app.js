@@ -176,12 +176,18 @@ function loadState() {
   }
 }
 
-function saveState(state) {
+function saveState(nextState) {
+  state = nextState;
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
 let state = loadState();
 let currentUserId = null;
+
+function refreshStateFromStorage() {
+  state = loadState();
+  return state;
+}
 
 const money = (n) =>
   `$${Number(n || 0).toLocaleString("en-US", {
@@ -350,6 +356,7 @@ function renderAdminNav(activeRole) {
 
 function enterDesk(role) {
   if (!session) return showLogin();
+  refreshStateFromStorage();
   currentDesk = role;
   showAppShell();
   hideAllViews();
@@ -511,6 +518,7 @@ function zelleSnapshot() {
 }
 
 function renderAdmin() {
+  refreshStateFromStorage();
   const s = zelleSnapshot();
   document.getElementById("admin-summary").innerHTML = `
     <div class="stat"><span class="label">Main payments</span><span class="value">${money(s.mainTotal)}</span></div>
@@ -547,7 +555,18 @@ document.getElementById("admin-desk-grid").addEventListener("click", (e) => {
   enterDesk(btn.dataset.desk);
 });
 
+document.getElementById("btn-refresh-admin").addEventListener("click", () => {
+  refreshStateFromStorage();
+  renderAdmin();
+});
+
+document.getElementById("btn-refresh-ceo").addEventListener("click", () => {
+  refreshStateFromStorage();
+  renderCeo();
+});
+
 function renderCeo() {
+  refreshStateFromStorage();
   const s = zelleSnapshot();
   const month = activeMonth();
   document.getElementById("ceo-summary").innerHTML = `
@@ -988,6 +1007,7 @@ function sumLoadField(loads, calcFn, field) {
 }
 
 function renderZelle() {
+  refreshStateFromStorage();
   const ashAmount = sumLoadAmounts(state.asharaib.loads);
   const zaidAmount = sumLoadAmounts(state.zaid.loads);
   const ashZelle = sumLoadField(state.asharaib.loads, calcAsh, "zelleAmount");
@@ -1043,5 +1063,29 @@ function escapeHtml(str) {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
 }
+
+function refreshOpenConsole() {
+  if (!session || !currentDesk) return;
+  if (currentDesk === "admin") renderAdmin();
+  else if (currentDesk === "ceo") renderCeo();
+  else if (currentDesk === "zelle") renderZelle();
+}
+
+window.addEventListener("storage", (e) => {
+  if (e.key !== STORAGE_KEY) return;
+  refreshStateFromStorage();
+  refreshOpenConsole();
+});
+
+window.addEventListener("focus", () => {
+  refreshStateFromStorage();
+  refreshOpenConsole();
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible") return;
+  refreshStateFromStorage();
+  refreshOpenConsole();
+});
 
 bootSession();
