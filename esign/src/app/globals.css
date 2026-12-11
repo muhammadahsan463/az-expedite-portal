@@ -3,19 +3,24 @@
 @tailwind utilities;
 
 :root {
-  --bg: #f3efe6;
-  --bg-deep: #e7e0d2;
-  --ink: #142033;
-  --muted: #5b6575;
-  --line: #cfc6b6;
-  --card: #fffdf8;
-  --accent: #0f4c3a;
-  --accent-2: #1a6b52;
-  --danger: #9b2c2c;
-  --pending: #8a6d1d;
-  --signed: #0f4c3a;
+  --bg: #ffffff;
+  --bg-deep: #fff7db;
+  --ink: #1a1a1a;
+  --muted: #6b6b6b;
+  --line: #f0d56a;
+  --line-soft: #f5e7a8;
+  --card: #ffffff;
+  --accent: #f0b400;
+  --accent-2: #ffcc00;
+  --accent-dark: #c49200;
+  --accent-ink: #1a1a1a;
+  --danger: #b42318;
+  --pending: #b8860b;
+  --signed: #1a7a3a;
   --expired: #6b7280;
-  --shadow: 0 18px 50px rgba(20, 32, 51, 0.08);
+  --shadow: 0 14px 40px rgba(240, 180, 0, 0.12);
+  --font-sans: "Manrope", "Segoe UI", sans-serif;
+  --font-display: "Source Serif 4", Georgia, serif;
 }
 
 * {
@@ -28,10 +33,11 @@ body {
   min-height: 100%;
   color: var(--ink);
   background:
-    radial-gradient(1200px 500px at 10% -10%, rgba(15, 76, 58, 0.08), transparent 55%),
-    radial-gradient(900px 400px at 100% 0%, rgba(138, 109, 29, 0.08), transparent 50%),
-    linear-gradient(180deg, var(--bg), var(--bg-deep));
-  font-family: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    radial-gradient(900px 420px at 0% 0%, rgba(255, 204, 0, 0.22), transparent 55%),
+    radial-gradient(800px 380px at 100% 0%, rgba(240, 180, 0, 0.16), transparent 50%),
+    linear-gradient(180deg, #ffffff 0%, #fffaf0 45%, #fff3cc 100%);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01" on;
 }
 
 a {
@@ -41,24 +47,32 @@ a {
 .eyebrow {
   margin: 0 0 0.35rem;
   text-transform: uppercase;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--accent);
+  font-weight: 800;
+  color: var(--accent-dark);
 }
 
 h1,
-h2 {
+h2,
+h3 {
   margin: 0;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-display);
+  font-weight: 700;
   letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+h1 {
+  font-weight: 800;
 }
 
 .lede {
   margin: 0.55rem 0 0;
   color: var(--muted);
-  line-height: 1.5;
+  line-height: 1.55;
   max-width: 46rem;
+  font-size: 1.02rem;
 }
 
 .btn {
@@ -69,8 +83,9 @@ h2 {
   border: 1px solid transparent;
   border-radius: 10px;
   padding: 0.7rem 1.1rem;
-  font-weight: 650;
+  font-weight: 700;
   font-size: 0.95rem;
+  font-family: var(--font-sans);
   cursor: pointer;
   text-decoration: none;
   transition: 0.15s ease;
@@ -83,22 +98,23 @@ h2 {
 
 .btn.primary {
   background: linear-gradient(180deg, var(--accent-2), var(--accent));
-  color: #fff;
-  box-shadow: 0 10px 24px rgba(15, 76, 58, 0.25);
+  color: var(--accent-ink);
+  border-color: var(--accent-dark);
+  box-shadow: 0 10px 24px rgba(240, 180, 0, 0.35);
 }
 
 .btn.primary:hover:not(:disabled) {
-  filter: brightness(1.05);
+  filter: brightness(1.04);
 }
 
 .btn.ghost {
-  background: transparent;
+  background: #fff;
   border-color: var(--line);
   color: var(--ink);
 }
 
 .btn.ghost:hover {
-  background: rgba(255, 255, 255, 0.55);
+  background: #fff8e0;
 }
 
 .btn.wide {
@@ -116,29 +132,32 @@ h2 {
   border-radius: 999px;
   padding: 0.25rem 0.7rem;
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0.04em;
   border: 1px solid currentColor;
-  background: rgba(255, 255, 255, 0.65);
+  background: #fff;
 }
 
 .status-pill.pending {
   color: var(--pending);
+  background: #fff8e0;
 }
 
 .status-pill.signed {
   color: var(--signed);
+  background: #eefaf1;
 }
 
 .status-pill.expired {
   color: var(--expired);
+  background: #f3f4f6;
 }
 
 label {
   display: grid;
   gap: 0.35rem;
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: 650;
 }
 
 label span {
@@ -150,7 +169,7 @@ input[type="email"],
 input[type="password"],
 input[type="number"] {
   width: 100%;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-soft);
   border-radius: 10px;
   padding: 0.7rem 0.85rem;
   background: #fff;
@@ -159,7 +178,7 @@ input[type="number"] {
 }
 
 input:focus {
-  outline: 2px solid rgba(15, 76, 58, 0.25);
+  outline: 2px solid rgba(240, 180, 0, 0.35);
   border-color: var(--accent);
 }
 
@@ -173,11 +192,12 @@ input:focus {
 
 .check input {
   margin-top: 0.2rem;
+  accent-color: var(--accent-dark);
 }
 
 .form-error {
   color: var(--danger);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .meta {
@@ -255,7 +275,7 @@ input:focus {
 .detail-card,
 .sign-card {
   background: var(--card);
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-soft);
   border-radius: 18px;
   padding: 1.25rem;
   box-shadow: var(--shadow);
@@ -275,7 +295,7 @@ input:focus {
 .pricing-section {
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: rgba(15, 76, 58, 0.05);
+  background: linear-gradient(180deg, #fffdf3, #fff7db);
   padding: 1rem;
   display: grid;
   gap: 0.85rem;
@@ -303,14 +323,15 @@ input:focus {
   background: #fff;
   border-radius: 999px;
   padding: 0.4rem 0.85rem;
-  font-weight: 700;
+  font-weight: 800;
   cursor: pointer;
+  color: var(--ink);
 }
 
 .pricing-presets .preset.active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
+  background: linear-gradient(180deg, var(--accent-2), var(--accent));
+  border-color: var(--accent-dark);
+  color: var(--accent-ink);
 }
 
 .pricing-row {
@@ -331,13 +352,17 @@ input:focus {
   color: var(--muted);
 }
 
+.pricing-preview strong {
+  color: var(--accent-dark);
+}
+
 .pricing-callout {
   display: grid;
   gap: 0.25rem;
   padding: 0.75rem 0.85rem;
   border-radius: 12px;
-  background: rgba(15, 76, 58, 0.08);
-  border: 1px solid rgba(15, 76, 58, 0.2);
+  background: #fff8e0;
+  border: 1px solid var(--line);
 }
 
 .pricing-callout span {
@@ -345,12 +370,13 @@ input:focus {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--muted);
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .pricing-callout strong {
   font-size: 1.05rem;
-  color: var(--accent);
+  color: var(--accent-dark);
+  font-family: var(--font-display);
 }
 
 .create-actions {
@@ -362,8 +388,8 @@ input:focus {
   margin-top: 1rem;
   padding: 0.9rem;
   border-radius: 12px;
-  background: rgba(15, 76, 58, 0.06);
-  border: 1px dashed rgba(15, 76, 58, 0.35);
+  background: #fff8e0;
+  border: 1px dashed var(--accent-dark);
   display: grid;
   gap: 0.5rem;
 }
@@ -389,19 +415,20 @@ input:focus {
 }
 
 .filters button {
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-soft);
   background: #fff;
   border-radius: 999px;
   padding: 0.35rem 0.75rem;
   cursor: pointer;
   font-size: 0.8rem;
-  font-weight: 650;
+  font-weight: 700;
+  font-family: var(--font-sans);
 }
 
 .filters button.active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
+  background: linear-gradient(180deg, var(--accent-2), var(--accent));
+  border-color: var(--accent-dark);
+  color: var(--accent-ink);
 }
 
 .table-wrap {
@@ -418,7 +445,7 @@ th,
 td {
   text-align: left;
   padding: 0.75rem 0.55rem;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid #f3e6b0;
   vertical-align: middle;
 }
 
@@ -456,7 +483,7 @@ th {
 
 .detail-card dd {
   margin: 0.15rem 0 0;
-  font-weight: 600;
+  font-weight: 650;
 }
 
 .detail-actions {
@@ -476,7 +503,7 @@ th {
 
 .audit-list li {
   padding-bottom: 0.85rem;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid #f3e6b0;
 }
 
 .audit-list strong {
@@ -484,6 +511,7 @@ th {
   text-transform: uppercase;
   letter-spacing: 0.05em;
   font-size: 0.78rem;
+  color: var(--accent-dark);
 }
 
 .audit-list span {
@@ -537,7 +565,7 @@ th {
 }
 
 .sign-panel h2 {
-  font-size: 1.25rem;
+  font-size: 1.3rem;
 }
 
 .field-block {
@@ -546,7 +574,7 @@ th {
 }
 
 .field-block > span {
-  font-weight: 650;
+  font-weight: 700;
   font-size: 0.9rem;
 }
 
@@ -563,7 +591,7 @@ th {
   padding: 1.25rem;
   background: var(--card);
   border-radius: 16px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-soft);
 }
 
 .pdf-loading p {
@@ -573,7 +601,7 @@ th {
 .pdf-embed {
   width: 100%;
   min-height: 80vh;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-soft);
   border-radius: 12px;
   background: #fff;
 }
@@ -586,7 +614,7 @@ th {
 .pdf-page {
   position: relative;
   background: #fff;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-soft);
   border-radius: 12px;
   overflow: hidden;
   box-shadow: var(--shadow);
@@ -602,9 +630,10 @@ th {
   position: absolute;
   right: 0.6rem;
   bottom: 0.6rem;
-  background: rgba(20, 32, 51, 0.75);
-  color: #fff;
+  background: rgba(26, 26, 26, 0.82);
+  color: #ffcc00;
   font-size: 0.72rem;
+  font-weight: 700;
   padding: 0.25rem 0.5rem;
   border-radius: 999px;
 }
@@ -613,16 +642,17 @@ th {
 .overlay-ro,
 .overlay-sig {
   position: absolute;
-  border: 1px solid rgba(15, 76, 58, 0.35);
-  background: rgba(255, 250, 230, 0.88);
+  border: 1px solid rgba(240, 180, 0, 0.55);
+  background: rgba(255, 248, 220, 0.92);
   border-radius: 3px;
   padding: 0 4px;
   font-size: 11px;
   color: #111;
+  font-family: var(--font-sans);
 }
 
 .overlay-input:focus {
-  outline: 2px solid rgba(15, 76, 58, 0.45);
+  outline: 2px solid rgba(240, 180, 0, 0.5);
   background: #fff;
 }
 
@@ -665,19 +695,20 @@ th {
 }
 
 .sig-modes button {
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-soft);
   background: #fff;
   border-radius: 999px;
   padding: 0.35rem 0.7rem;
   cursor: pointer;
   font-size: 0.8rem;
-  font-weight: 650;
+  font-weight: 700;
+  font-family: var(--font-sans);
 }
 
 .sig-modes button.active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
+  background: linear-gradient(180deg, var(--accent-2), var(--accent));
+  border-color: var(--accent-dark);
+  color: var(--accent-ink);
 }
 
 .sig-modes button.ghost {
@@ -704,15 +735,15 @@ th {
   max-height: 90px;
   object-fit: contain;
   background: #fff;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-soft);
   border-radius: 10px;
 }
 
 .sig-ok {
   margin: 0;
-  color: var(--accent);
+  color: var(--accent-dark);
   font-size: 0.82rem;
-  font-weight: 650;
+  font-weight: 700;
 }
 
 @media (max-width: 960px) {
@@ -726,7 +757,6 @@ th {
     grid-column: span 1;
   }
 
-  /* Keep the agreement document above the form so users see pages immediately */
   .sign-doc {
     order: 0;
   }
