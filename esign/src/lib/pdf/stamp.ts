@@ -2,6 +2,7 @@ import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import fs from "fs/promises";
 import path from "path";
 import { STAMP_FIELDS } from "../field-map";
+import { AZ_EXPEDITE } from "../az-expedite";
 
 export type StampInput = {
   companyName: string;
@@ -11,6 +12,8 @@ export type StampInput = {
   pricingText?: string | null;
   signatureDataUrl: string;
   signedAt: Date;
+  /** Date the agreement link was created / sent */
+  sentAt: Date;
   smsConsent: boolean;
 };
 
@@ -45,6 +48,12 @@ async function embedSignature(pdfDoc: PDFDocument, dataUrl: string) {
   return pdfDoc.embedJpg(bytes);
 }
 
+async function embedKevinSignature(pdfDoc: PDFDocument) {
+  const sigPath = path.join(process.cwd(), "public", "templates", "kevin-richard-signature.png");
+  const bytes = await fs.readFile(sigPath);
+  return pdfDoc.embedPng(bytes);
+}
+
 function drawText(
   page: ReturnType<PDFDocument["getPage"]>,
   text: string,
@@ -74,22 +83,26 @@ export async function stampAgreementPdf(input: StampInput): Promise<Uint8Array> 
   const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
   const bold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
   const pages = pdfDoc.getPages();
-  const dates = formatDateParts(input.signedAt);
-  const sigImage = await embedSignature(pdfDoc, input.signatureDataUrl);
+  const clientDates = formatDateParts(input.signedAt);
+  const sentDates = formatDateParts(input.sentAt);
+  const clientSig = await embedSignature(pdfDoc, input.signatureDataUrl);
+  const kevinSig = await embedKevinSignature(pdfDoc);
 
   const page2 = pages[1];
   const page4 = pages[3];
   const page5 = pages[4];
 
-  drawText(page2, dates.day, STAMP_FIELDS.agreementDay, font);
-  drawText(page2, dates.monthYear, STAMP_FIELDS.agreementMonthYear, font);
+  // Page 2 — use send date for agreement opening date line
+  drawText(page2, sentDates.day, STAMP_FIELDS.agreementDay, font);
+  drawText(page2, sentDates.monthYear, STAMP_FIELDS.agreementMonthYear, font);
   drawText(page2, input.companyName, STAMP_FIELDS.companyPage2, font);
   if (input.pricingText) {
     drawText(page2, input.pricingText, STAMP_FIELDS.pricing, font);
   }
 
+  // Page 4 — client (left)
   drawText(page4, input.companyName, STAMP_FIELDS.companyPage4, font);
-  page4.drawImage(sigImage, {
+  page4.drawImage(clientSig, {
     x: STAMP_FIELDS.signaturePage4.x,
     y: STAMP_FIELDS.signaturePage4.y,
     width: 180,
@@ -99,15 +112,25 @@ export async function stampAgreementPdf(input: StampInput): Promise<Uint8Array> 
   if (input.representativeTitle) {
     drawText(page4, input.representativeTitle, STAMP_FIELDS.titlePage4, font);
   }
-  drawText(page4, dates.full, STAMP_FIELDS.datePage4, font);
+  drawText(page4, clientDates.full, STAMP_FIELDS.datePage4, font);
 
-  // Prefill AZ Expedite side lightly
-  drawText(page4, "AZ Expedite LLC", { x: 336, y: 550, size: 11, maxWidth: 220 }, bold);
+  // Page 4 — AZ Expedite / Kevin Richard (right)
+  drawText(page4, AZ_EXPEDITE.companyName, STAMP_FIELDS.azCompanyPage4, bold);
+  page4.drawImage(kevinSig, {
+    x: STAMP_FIELDS.azSignaturePage4.x,
+    y: STAMP_FIELDS.azSignaturePage4.y,
+    width: 180,
+    height: 36,
+  });
+  drawText(page4, AZ_EXPEDITE.representativeName, STAMP_FIELDS.azNamePage4, font);
+  drawText(page4, AZ_EXPEDITE.representativeTitle, STAMP_FIELDS.azTitlePage4, font);
+  drawText(page4, sentDates.full, STAMP_FIELDS.azDatePage4, font);
 
+  // Page 5 — POA (client)
   drawText(page5, input.companyName, STAMP_FIELDS.companyPoaIntro, font);
   drawText(page5, input.mcNumber, STAMP_FIELDS.mcPoaIntro, font);
   drawText(page5, input.companyName, STAMP_FIELDS.companyPage5, font);
-  page5.drawImage(sigImage, {
+  page5.drawImage(clientSig, {
     x: STAMP_FIELDS.signaturePage5.x,
     y: STAMP_FIELDS.signaturePage5.y,
     width: 170,
@@ -117,10 +140,9 @@ export async function stampAgreementPdf(input: StampInput): Promise<Uint8Array> 
   if (input.representativeTitle) {
     drawText(page5, input.representativeTitle, STAMP_FIELDS.titlePage5, font);
   }
-  drawText(page5, dates.full, STAMP_FIELDS.datePage5, font);
+  drawText(page5, clientDates.full, STAMP_FIELDS.datePage5, font);
 
   if (input.smsConsent) {
-    // Helvetica (WinAnsi) cannot encode Unicode checkmarks — draw a box + X
     const cx = STAMP_FIELDS.smsCheck.x;
     const cy = STAMP_FIELDS.smsCheck.y;
     page5.drawRectangle({
@@ -140,7 +162,7 @@ export async function stampAgreementPdf(input: StampInput): Promise<Uint8Array> 
     });
   }
 
-  page5.drawText(`Electronically signed ${dates.withTime}.`, {
+  page5.drawText(`Electronically signed ${clientDates.withTime}.`, {
     x: 56,
     y: 40,
     size: 8,
@@ -148,7 +170,6 @@ export async function stampAgreementPdf(input: StampInput): Promise<Uint8Array> 
     color: rgb(0.35, 0.35, 0.4),
   });
 
-  // Visible lock banner on every page (document is immutable in our system after signing)
   for (const page of pages) {
     page.drawRectangle({
       x: 56,
@@ -157,13 +178,16 @@ export async function stampAgreementPdf(input: StampInput): Promise<Uint8Array> 
       height: 14,
       color: rgb(0.94, 0.94, 0.92),
     });
-    page.drawText("SIGNED & LOCKED — Electronic signature complete. Further editing is not permitted.", {
-      x: 60,
-      y: 21,
-      size: 7,
-      font,
-      color: rgb(0.35, 0.35, 0.4),
-    });
+    page.drawText(
+      "SIGNED & LOCKED — Electronic signature complete. Further editing is not permitted.",
+      {
+        x: 60,
+        y: 21,
+        size: 7,
+        font,
+        color: rgb(0.35, 0.35, 0.4),
+      }
+    );
   }
 
   pdfDoc.setTitle("AZ Expedite - Signed Non-Binding Service Agreement");
@@ -171,7 +195,7 @@ export async function stampAgreementPdf(input: StampInput): Promise<Uint8Array> 
   pdfDoc.setSubject("Signed agreement - locked against further editing");
   pdfDoc.setKeywords(["signed", "locked", "az-expedite", "e-signature"]);
   pdfDoc.setModificationDate(input.signedAt);
-  pdfDoc.setCreationDate(input.signedAt);
+  pdfDoc.setCreationDate(input.sentAt);
 
   return pdfDoc.save({ useObjectStreams: false });
 }

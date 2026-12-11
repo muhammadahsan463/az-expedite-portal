@@ -43,6 +43,7 @@ export async function GET(
       representativeName: agreement.representativeName || "",
       representativeTitle: agreement.representativeTitle || "",
       signedAt: agreement.signedAt,
+      createdAt: agreement.createdAt,
       expiresAt: agreement.expiresAt,
       templateUrl: "/templates/agreement.pdf",
     },

@@ -14,6 +14,7 @@ type AgreementPayload = {
   representativeName: string;
   representativeTitle: string;
   signedAt: string | null;
+  createdAt: string;
   expiresAt: string | null;
   templateUrl: string;
 };
@@ -42,14 +43,28 @@ export function SignClient({ token }: { token: string }) {
     });
   }, []);
 
-  const dayLabel = useMemo(() => String(new Date().getDate()), []);
+  const sentDate = useMemo(() => {
+    if (!agreement?.createdAt) return new Date();
+    return new Date(agreement.createdAt);
+  }, [agreement?.createdAt]);
+
+  const dayLabel = useMemo(() => String(sentDate.getDate()), [sentDate]);
   const monthYearLabel = useMemo(
     () =>
-      new Date().toLocaleDateString("en-US", {
+      sentDate.toLocaleDateString("en-US", {
         month: "long",
         year: "numeric",
       }),
-    []
+    [sentDate]
+  );
+  const azSentDateLabel = useMemo(
+    () =>
+      sentDate.toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      }),
+    [sentDate]
   );
 
   useEffect(() => {
@@ -189,6 +204,7 @@ export function SignClient({ token }: { token: string }) {
                 signatureDateLabel: nowLabel,
                 agreementDay: dayLabel,
                 agreementMonthYear: monthYearLabel,
+                azSentDateLabel,
               }}
               onChange={(patch) => {
                 if (patch.companyName != null) setCompanyName(patch.companyName);

@@ -1,12 +1,15 @@
 "use client";
 
 import { OVERLAY_FIELDS } from "@/lib/field-map";
+import { AZ_EXPEDITE } from "@/lib/az-expedite";
 
 const PAGE_COUNT = 5;
 const PAGE_IMAGES = Array.from(
   { length: PAGE_COUNT },
   (_, i) => `/templates/pages/page-${i + 1}.jpg`
 );
+
+const KEVIN_SIGNATURE_URL = "/templates/kevin-richard-signature.png";
 
 type FormState = {
   companyName: string;
@@ -18,6 +21,8 @@ type FormState = {
   signatureDateLabel: string;
   agreementDay?: string;
   agreementMonthYear?: string;
+  /** Date the agreement was sent (create date) */
+  azSentDateLabel?: string;
 };
 
 type Props = {
@@ -37,6 +42,10 @@ export function PdfAgreementViewer({ form, onChange, readOnly }: Props) {
     if (name === "signatureDate" || name === "agreementDay" || name === "agreementMonthYear") {
       return form.signatureDateLabel;
     }
+    if (name === "azCompanyName") return AZ_EXPEDITE.companyName;
+    if (name === "azRepresentativeName") return AZ_EXPEDITE.representativeName;
+    if (name === "azRepresentativeTitle") return AZ_EXPEDITE.representativeTitle;
+    if (name === "azSentDate") return form.azSentDateLabel || "";
     return "";
   }
 
@@ -68,6 +77,15 @@ export function PdfAgreementViewer({ form, onChange, readOnly }: Props) {
                 height: `${field.height}%`,
                 fontSize: field.fontSize ? `${field.fontSize}px` : undefined,
               } as React.CSSProperties;
+
+              if (field.name === "azSignature") {
+                return (
+                  <div key={`${pageIndex}-${idx}`} className="overlay-sig" style={style}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={KEVIN_SIGNATURE_URL} alt="Kevin Richard signature" />
+                  </div>
+                );
+              }
 
               if (field.type === "signature") {
                 return (

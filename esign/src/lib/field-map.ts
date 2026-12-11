@@ -151,6 +151,62 @@ export const OVERLAY_FIELDS: OverlayField[] = [
     fontSize: 11,
   },
 
+  // Page 4 — right column AZ Expedite (Kevin Richard)
+  {
+    pageIndex: 3,
+    name: "azCompanyName",
+    left: pdfXToLeftPercent(332.8),
+    top: pdfYToTopPercent(558, 16),
+    width: pdfWToWidthPercent(230),
+    height: pdfHToHeightPercent(16),
+    type: "readonly",
+    placeholder: "AZ Expedite LLC",
+    fontSize: 11,
+  },
+  {
+    pageIndex: 3,
+    name: "azSignature",
+    left: pdfXToLeftPercent(332.8),
+    top: pdfYToTopPercent(520, 28),
+    width: pdfWToWidthPercent(230),
+    height: pdfHToHeightPercent(28),
+    type: "signature",
+    placeholder: "Kevin Richard",
+  },
+  {
+    pageIndex: 3,
+    name: "azRepresentativeName",
+    left: pdfXToLeftPercent(332.8),
+    top: pdfYToTopPercent(462, 16),
+    width: pdfWToWidthPercent(230),
+    height: pdfHToHeightPercent(16),
+    type: "readonly",
+    placeholder: "Kevin Richard",
+    fontSize: 11,
+  },
+  {
+    pageIndex: 3,
+    name: "azRepresentativeTitle",
+    left: pdfXToLeftPercent(332.8),
+    top: pdfYToTopPercent(414, 16),
+    width: pdfWToWidthPercent(230),
+    height: pdfHToHeightPercent(16),
+    type: "readonly",
+    placeholder: "Business Development Executive",
+    fontSize: 10,
+  },
+  {
+    pageIndex: 3,
+    name: "azSentDate",
+    left: pdfXToLeftPercent(332.8),
+    top: pdfYToTopPercent(366, 16),
+    width: pdfWToWidthPercent(230),
+    height: pdfHToHeightPercent(16),
+    type: "readonly",
+    placeholder: "Send date",
+    fontSize: 11,
+  },
+
   // Page 5 — POA intro blanks
   {
     pageIndex: 4,
@@ -245,6 +301,13 @@ export const STAMP_FIELDS = {
   namePage4: { pageIndex: 3, x: 60, y: 454, size: 11, maxWidth: 240 } as PdfPointField,
   titlePage4: { pageIndex: 3, x: 60, y: 406, size: 11, maxWidth: 240 } as PdfPointField,
   datePage4: { pageIndex: 3, x: 60, y: 358, size: 11, maxWidth: 240 } as PdfPointField,
+
+  // Page 4 right column — AZ Expedite / Kevin Richard (Business Development Executive)
+  azCompanyPage4: { pageIndex: 3, x: 336, y: 550, size: 11, maxWidth: 220 } as PdfPointField,
+  azSignaturePage4: { pageIndex: 3, x: 336, y: 495, size: 11 } as PdfPointField,
+  azNamePage4: { pageIndex: 3, x: 336, y: 454, size: 11, maxWidth: 220 } as PdfPointField,
+  azTitlePage4: { pageIndex: 3, x: 336, y: 406, size: 11, maxWidth: 220 } as PdfPointField,
+  azDatePage4: { pageIndex: 3, x: 336, y: 358, size: 11, maxWidth: 220 } as PdfPointField,
 
   // Page 5 (index 4)
   companyPoaIntro: { pageIndex: 4, x: 142, y: 698, size: 10, maxWidth: 170 } as PdfPointField,

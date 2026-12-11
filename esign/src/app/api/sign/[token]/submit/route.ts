@@ -70,6 +70,7 @@ export async function POST(
       pricingText: agreement.pricingText,
       signatureDataUrl,
       signedAt,
+      sentAt: agreement.createdAt,
       smsConsent,
     });
     signedPdfPath = await saveSignedPdf(agreement.id, pdfBytes);
