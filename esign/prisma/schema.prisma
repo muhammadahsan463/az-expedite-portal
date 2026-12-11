@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+model Agreement {
+  id                 String    @id @default(cuid())
+  token              String    @unique
+  status             String    @default("PENDING") // PENDING | SIGNED | EXPIRED
+  // Prefill / admin-set
+  pricingText        String?
+  expiresAt          DateTime?
+  // Client-entered (filled on sign)
+  companyName        String?
+  representativeName String?
+  representativeTitle String?
+  mcNumber           String?
+  signatureDataUrl   String?
+  signedAt           DateTime?
+  signerIp           String?
+  signerUserAgent    String?
+  smsConsent         Boolean   @default(false)
+  termsAccepted      Boolean   @default(false)
+  signedPdfPath      String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  auditEvents        AuditEvent[]
+}
+
+model AuditEvent {
+  id          String   @id @default(cuid())
+  agreementId String
+  agreement   Agreement @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+  action      String
+  detail      String?
+  ip          String?
+  userAgent   String?
+  createdAt   DateTime @default(now())
+
+  @@index([agreementId])
+}

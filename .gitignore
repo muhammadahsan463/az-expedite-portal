@@ -4,3 +4,22 @@
 node_modules/
 .vercel
 *.log
+
+# E-Sign app
+esign/node_modules/
+esign/.next/
+esign/storage/signed/*
+!esign/storage/signed/.gitkeep
+esign/prisma/dev.db
+esign/prisma/dev.db-journal
+.tools/
+
+# HaulPin secrets and build output
+haulpin/local.properties
+haulpin/secrets.properties
+haulpin/keystore.properties
+haulpin/**/google-services.json
+haulpin/.gradle/
+haulpin/**/build/
+haulpin/functions/node_modules/
+haulpin/.idea/
