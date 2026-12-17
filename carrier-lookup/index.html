@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AZ Expedite LLC | Truck Dispatch Services for Owner-Operators</title>
+  <meta name="description" content="Verify motor carrier operating authority, USDOT registration, insurance filings, and compliance records from public federal Motus records." />
+  <link rel="icon" href="logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    (function () {
+      var mode = localStorage.getItem("fft-theme") || "dark";
+      var dark = mode === "dark" || (mode === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.classList.toggle("dark", dark);
+    })();
+  </script>
+</head>
+<body data-page="lookup">
+  <div id="top"></div>
+  <main id="main">
+    <section class="hero">
+      <div class="wrap">
+        <div class="kicker">USDOT MOTUS COMPLIANCE &amp; AUTHORITY CHECK</div>
+        <h1>Official Motus Carrier Lookup Tool</h1>
+        <p class="lede">Verify motor carrier operating authority, USDOT registration, active insurance filings, and compliance records sourced directly from the federal USDOT Motus system (<a href="https://motus.dot.gov" target="_blank" rel="noreferrer">motus.dot.gov</a>).</p>
+        <form id="lookup-form" class="search-card">
+          <label class="sr" for="search-type" style="position:absolute;left:-999px">Search Type</label>
+          <select id="search-type" name="searchType" aria-label="Search Type">
+            <option value="usdot">USDOT #</option>
+            <option value="mc">MC / Docket #</option>
+            <option value="name">Company Name</option>
+          </select>
+          <input id="search-query" name="query" aria-label="Enter 7-8 digit USDOT number (e.g. 4144337)..." placeholder="Enter 7-8 digit USDOT number (e.g. 4144337)..." autocomplete="off" />
+          <button id="search-btn" class="btn block" type="submit" disabled>Search Motus</button>
+        </form>
+        <p class="note">* Note: Live data queried from federal Motus records. Phone numbers and email addresses are not indexed for search.</p>
+      </div>
+    </section>
+
+    <section class="guide" id="guide">
+      <div class="wrap">
+        <div class="guide-head">
+          <div class="guide-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="white" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          </div>
+          <div>
+            <h2>How to Use the USDOT Motus Lookup</h2>
+            <p>Powered by the modernized federal motor carrier database (<a class="inline-link" href="https://motus.dot.gov" target="_blank" rel="noreferrer">motus.dot.gov</a>)</p>
+          </div>
+        </div>
+        <div class="guide-grid">
+          <article class="guide-card">
+            <h3>Search by USDOT</h3>
+            <p>Enter the numeric DOT number without letters (e.g. 4144337) to retrieve primary authority and insurance records.</p>
+          </article>
+          <article class="guide-card">
+            <h3>Search by MC / Docket</h3>
+            <p>Enter the operating authority docket number (e.g. 1409700) to check operating authority status and filings.</p>
+          </article>
+          <article class="guide-card">
+            <h3>Search by Name</h3>
+            <p>Enter the registered corporate legal name or DBA to find active motor carriers nationwide.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="results wrap" id="results" hidden></section>
+  </main>
+  <div id="bottom"></div>
+  <script src="shell.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
